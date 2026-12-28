@@ -468,6 +468,29 @@ textarea {
   display: block;
 }
 
+.item-img-wrap.has-hover-swap .item-img-hover {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+
+.item-img-wrap.has-hover-swap:hover .item-img-hover {
+  opacity: 1;
+}
+
+.item-img-wrap.has-hover-swap .badge-hover {
+  display: none;
+}
+
+.item-img-wrap.has-hover-swap:hover .badge-front {
+  display: none;
+}
+
+.item-img-wrap.has-hover-swap:hover .badge-hover {
+  display: inline;
+}
+
 .item-img-placeholder {
   width: 100%;
   height: 100%;

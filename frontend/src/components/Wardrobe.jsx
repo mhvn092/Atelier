@@ -99,17 +99,27 @@ export default function Wardrobe({ items, onChanged }) {
               className={`item-card ${item.status === 'laundry' ? 'laundry' : ''}`}
               key={item.id}
             >
-              <div className="item-img-wrap">
+              <div className={`item-img-wrap ${item.reference_image && item.image_path ? 'has-hover-swap' : ''}`}>
                 {item.reference_image || item.image_path ? (
-                  <img
-                    src={item.reference_image || item.image_path}
-                    alt={item.name}
-                    onError={(e) => {
-                      if (item.image_path && e.currentTarget.src !== window.location.origin + item.image_path) {
-                        e.currentTarget.src = item.image_path;
-                      }
-                    }}
-                  />
+                  <>
+                    <img
+                      className="item-img-front"
+                      src={item.reference_image || item.image_path}
+                      alt={item.name}
+                      onError={(e) => {
+                        if (item.image_path && e.currentTarget.src !== window.location.origin + item.image_path) {
+                          e.currentTarget.src = item.image_path;
+                        }
+                      }}
+                    />
+                    {item.reference_image && item.image_path && (
+                      <img
+                        className="item-img-hover"
+                        src={item.image_path}
+                        alt={`${item.name} (your photo)`}
+                      />
+                    )}
+                  </>
                 ) : (
                   <div
                     className="item-img-placeholder"
@@ -118,7 +128,12 @@ export default function Wardrobe({ items, onChanged }) {
                     No photo
                   </div>
                 )}
-                {item.reference_image && <span className="cover-badge">Stock</span>}
+                {item.reference_image && (
+                  <span className="cover-badge">
+                    <span className="badge-front">Stock</span>
+                    {item.image_path && <span className="badge-hover">Yours</span>}
+                  </span>
+                )}
                 <span className={`item-status-badge ${item.status === 'laundry' ? 'laundry' : ''}`}>
                   {item.status}
                 </span>
