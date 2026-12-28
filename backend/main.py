@@ -114,6 +114,27 @@ def delete_item(item_id: int) -> dict[str, bool]:
     return {"deleted": True}
 
 
+@app.post("/api/items/{item_id}/photo")
+async def upload_item_photo(
+    item_id: int,
+    file: UploadFile = File(...),
+) -> dict[str, Any]:
+    existing = db.get_item(item_id)
+    if not existing:
+        raise HTTPException(status_code=404, detail="Item not found")
+    filename, _ = _save_upload(file)
+    old_img = existing.get("image_path")
+    if old_img:
+        old_path = UPLOADS_DIR / Path(old_img).name
+        if old_path.exists():
+            try:
+                old_path.unlink()
+            except OSError:
+                pass
+    updated = db.update_item(item_id, {"image_path": f"/uploads/{filename}"})
+    return updated  # type: ignore[return-value]
+
+
 # ---------- Upload + AI Vision Auto-Tag ----------
 
 

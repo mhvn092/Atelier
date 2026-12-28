@@ -45,6 +45,11 @@ export const api = {
     }).then(handle),
   deleteItem: (id) =>
     fetch(`/api/items/${id}`, { method: 'DELETE' }).then(handle),
+  uploadItemPhoto: (id, file) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    return fetch(`/api/items/${id}/photo`, { method: 'POST', body: fd }).then(handle);
+  },
 
   analyzeItem: (file, hint = '') => {
     const fd = new FormData();

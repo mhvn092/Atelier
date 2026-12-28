@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import {
+  Camera,
   Check,
   ExternalLink,
   Loader2,
@@ -43,6 +44,9 @@ const EMPTY_FORM = {
 export default function Wardrobe({ items, onChanged }) {
   const [filterCat, setFilterCat] = useState('all');
   const [showAdd, setShowAdd] = useState(false);
+  const [uploadingId, setUploadingId] = useState(null);
+  const photoInputRef = useRef(null);
+  const photoTargetIdRef = useRef(null);
 
   const filtered =
     filterCat === 'all' ? items : items.filter((i) => i.category === filterCat);
@@ -59,6 +63,26 @@ export default function Wardrobe({ items, onChanged }) {
     onChanged();
   };
 
+  const triggerPhotoUpload = (item) => {
+    photoTargetIdRef.current = item.id;
+    photoInputRef.current?.click();
+  };
+
+  const handlePhotoSelected = async (e) => {
+    const file = e.target.files?.[0];
+    const targetId = photoTargetIdRef.current;
+    e.target.value = '';
+    if (!file || !targetId) return;
+    setUploadingId(targetId);
+    try {
+      await api.uploadItemPhoto(targetId, file);
+      onChanged();
+    } finally {
+      setUploadingId(null);
+      photoTargetIdRef.current = null;
+    }
+  };
+
   return (
     <div>
       <div className="page-header">
@@ -72,6 +96,14 @@ export default function Wardrobe({ items, onChanged }) {
           <Plus size={17} /> Add Item
         </button>
       </div>
+
+      <input
+        ref={photoInputRef}
+        type="file"
+        accept="image/*"
+        hidden
+        onChange={handlePhotoSelected}
+      />
 
       <div className="chip-group" style={{ marginBottom: 20 }}>
         {CATEGORIES.map((c) => (
@@ -171,6 +203,18 @@ export default function Wardrobe({ items, onChanged }) {
                   </a>
                 )}
                 <div className="item-actions">
+                  <button
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => triggerPhotoUpload(item)}
+                    disabled={uploadingId === item.id}
+                    title={item.image_path ? 'Replace your photo' : 'Upload your photo'}
+                  >
+                    {uploadingId === item.id ? (
+                      <Loader2 size={14} className="spinner" />
+                    ) : (
+                      <Camera size={14} />
+                    )}
+                  </button>
                   <button
                     className="btn btn-secondary btn-sm"
                     style={{ flex: 1 }}
